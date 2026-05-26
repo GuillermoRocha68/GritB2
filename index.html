@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mr. Rocha’s English Class: Grit</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        grit: {
+                            dark: '#1e3a8a', // Deep Blue
+                            primary: '#2563eb', // Royal Blue
+                            accent: '#f97316', // Energetic Orange
+                            light: '#f8fafc',
+                            success: '#16a34a',
+                            error: '#dc2626'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background-color: #f1f5f9;
+        }
+        /* Custom calendar icon color */
+        input[type="date"]::-webkit-calendar-picker-indicator {
+            filter: invert(1);
+            cursor: pointer;
+        }
+        /* Radio button custom colors */
+        input[type="radio"]:checked {
+            accent-color: #2563eb;
+        }
+        .correct-answer-highlight {
+            background-color: #dcfce7;
+            border-color: #16a34a;
+        }
+        .wrong-answer-highlight {
+            background-color: #fee2e2;
+            border-color: #dc2626;
+        }
+        .correct-text { color: #16a34a; font-weight: bold; }
+        .wrong-text { color: #dc2626; font-weight: bold; }
+        
+        /* Word bank styles */
+        .word-pill {
+            display: inline-block;
+            background-color: #e2e8f0;
+            color: #334155;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            margin: 0.25rem;
+            font-weight: 500;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+        
+        .cloze-input {
+            border-bottom: 2px solid #94a3b8;
+            background: transparent;
+            outline: none;
+            text-align: center;
+            width: 120px;
+            transition: all 0.2s;
+            font-weight: 600;
+            color: #1e3a8a;
+        }
+        .cloze-input:focus {
+            border-bottom-color: #f97316;
+        }
+        .cloze-input:disabled {
+            background-color: transparent;
+            color: #475569;
+        }
+        
+        /* Likert Scale Radio */
+        .likert-radio {
+            width: 1.25rem;
+            height: 1.25rem;
+            accent-color: #f97316;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Fixed Header -->
+    <header class="bg-grit-dark text-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-4 py-4">
+            <div class="flex flex-col md:flex-row justify-between items-center gap-4">
+                <h1 class="text-2xl font-bold uppercase tracking-wide flex items-center gap-2">
+                    <i class="fa-solid fa-mountain text-grit-accent"></i>
+                    Mr. Rocha’s English Class: Grit
+                </h1>
+                <div class="flex flex-col sm:flex-row gap-4 items-center">
+                    <div class="relative">
+                        <i class="fa-solid fa-user absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-300"></i>
+                        <input type="text" id="userName" placeholder="Type your name" class="pl-10 pr-4 py-2 rounded bg-white/20 border border-white/30 text-white placeholder-slate-300 focus:outline-none focus:ring-2 focus:ring-grit-accent">
+                    </div>
+                    <div class="relative">
+                        <!-- Custom white icon is handled via CSS ::-webkit-calendar-picker-indicator -->
+                        <input type="date" id="userDate" class="pl-4 pr-2 py-2 rounded bg-white/20 border border-white/30 text-white focus:outline-none focus:ring-2 focus:ring-grit-accent">
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Progress Bar -->
+            <div class="mt-4 w-full bg-slate-700 rounded-full h-2.5">
+                <div id="progressBar" class="bg-grit-accent h-2.5 rounded-full transition-all duration-500" style="width: 14.28%"></div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow max-w-6xl mx-auto px-4 py-8 w-full">
+        
+        <!-- Activity 1: Reading & Video -->
+        <section id="section-1" class="activity-section block">
+            <div class="bg-white rounded-xl shadow-md p-6 border-t-4 border-grit-primary">
+                <h2 class="text-2xl font-bold text-grit-dark mb-4"><i class="fa-solid fa-video mr-2 text-grit-accent"></i>Activity 1: Introduction to Grit</h2>
+                <p class="mb-4 text-slate-600">Watch the video carefully. You will need the information to answer the following questions. (Make sure <code>video1.mp4</code> is in the same folder).</p>
+                
+                <div class="aspect-w-16 aspect-h-9 mb-6 bg-black rounded-lg overflow-hidden flex justify-center">
+                    <video controls class="w-full max-w-3xl rounded-lg shadow-lg">
+                        <source src="video1.mp4" type="video/mp4">
+                        Your browser does not support the video tag.
+                    </video>
+                </div>
+
+                <div class="mt-6 text-center">
+                    <button id="toggleTextBtn" class="bg-grit-primary hover:bg-blue-700 text-white font-bold py-2 px-6 rounded-full transition shadow-md">
+                        <i class="fa-solid fa-eye mr-2"></i>Show Transcript
+                    </button>
+                </div>
+
+                <div id="transcriptContainer" class="hidden mt-6 p-6 bg-slate-50 border border-slate-200 rounded-lg text-slate-700 leading-relaxed text-lg">
+                    <p class="mb-4">
+                        When I was 27 years old, I left a very demanding job in management consulting for a job that was even more demanding, teaching. I went to teach seventh graders math in the New York City public schools. And like any teacher, I made quizzes and tests, I gave out homework assignments. When the work came back, I calculated grades. What struck me was that IQ was not the only difference between my best and my worst students. Some of my strongest performers did not have stratospheric IQ scores. Some of my smartest kids weren't doing so well. And that got me thinking.
+                    </p>
+                    <p class="mb-4">
+                        The kinds of things you need to learn in seventh grade math, sure, they're hard, ratios, decimals, the area of a parallelogram, but these concepts are not impossible. And I was firmly convinced that every one of my students could learn the material if they worked hard and long enough. After several more years of teaching, I came to the conclusion that what we need in education is a much better understanding of students and learning from a motivational perspective, from a psychological perspective. In education, the one thing we know how to measure best is IQ. But what if doing well in school and in life depends on much more than your ability to learn quickly and easily?
+                    </p>
+                    <p class="mb-4">
+                        So I left the classroom. And I went to graduate school to become a psychologist. I started studying kids and adults in all kinds of super challenging settings. And in every study, my question was, who is successful here and why? My research team and I went to West Point Military Academy. We tried to predict which cadets would stay in military training and which would drop out. We went to the National Spelling Bee and tried to predict which children would advance farthest in competition. We studied rookie teachers working in really tough neighborhoods, asking, which teachers are still going to be here in teaching by the end of the school year? And of those, who will be the most effective at improving learning outcomes for their students? We partnered with private companies asking, which of these salespeople is going to keep their jobs, and who is going to earn the most money?
+                    </p>
+                    <p class="mb-4">
+                        In all those very different contexts, one characteristic emerged as a significant predictor of success. And it wasn't social intelligence. It wasn't good looks, physical health, and it wasn't IQ. It was grit. Grit is passion and perseverance for very long-term goals. Grit is having stamina. Grit is sticking with your future, day in, day out, not just for the week, not just for the month, but for years, and working really hard to make that future a reality. Grit is living life like it's a marathon, not a sprint.
+                    </p>
+                    <p class="mb-4">
+                        A few years ago, I started studying grit in the Chicago public schools. I asked thousands of high school juniors to take grit questionnaires, and then waited around more than a year to see who would graduate. Turns out that grittier kids were significantly more likely to graduate, even when I matched them on every characteristic I could measure, things like family income, standardized achievement test scores, even how safe kids felt when they were at school. So it's not just at West Point or the National Spelling Bee that grit matters. It's also in school, especially for kids at risk for dropping out.
+                    </p>
+                    <p class="mb-4">
+                        To me, the most shocking thing about grit is how little we know, how little science knows about building it. Every day, parents and teachers ask me, how do I build grit in kids? What do I do to teach kids a solid work ethic? How do I keep them motivated for the long run? The honest answer is, I don't know. What I do know is that talent doesn't make you gritty. Our data show very clearly that there are many talented individuals who simply do not follow through on their commitments. In fact, in our data, grit is usually unrelated or even inversely related to measures of talent.
+                    </p>
+                    <p>
+                        So far, the best idea I've heard about building grit in kids is something called growth mindset. This is an idea developed at Stanford University by Carol Dweck, and it is the belief that the ability to learn is not fixed, that it can change with your effort. Dr. Dweck has shown that when kids read and learn about the brain and how it changes and grows in response to challenge, they're much more likely to persevere when they fail because they don't believe that failure is a permanent condition. So growth mindset is a great idea for building grit, but we need more. And that's where I'm going to end my remarks because that's where we are. That's the work that stands before us. We need to take our best ideas, our strongest intuitions, and we need to test them. We need to measure whether we've been successful, and we have to be willing to fail, to be wrong, to start over again with lessons learned. In other words, we need to be gritty about getting our kids grittier. Thank you.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Activity 2: Comprehension MCQ -->
+        <section id="section-2" class="activity-section hidden">
+            <div class="bg-white rounded-xl shadow-md p-6 border-t-4 border-grit-primary">
+                <h2 class="text-2xl font-bold text-grit-dark mb-4"><i class="fa-solid fa-list-check mr-2 text-grit-accent"></i>Activity 2: Reading Comprehension</h2>
+                <p class="mb-6 text-slate-600">Answer the following questions based on the video and text. Once you check your answers, they will be locked.</p>
+                
+                <div id="act2-questions" class="space-y-8">
+                    <!-- Questions injected via JS -->
+                </div>
+
+                <div class="mt-8 border-t pt-6 text-center">
+                    <button onclick="checkActivity2()" id="checkBtn2" class="bg-grit-accent hover:bg-orange-600 text-white font-bold py-3 px-8 rounded-full shadow-lg transition transform hover:scale-105">
+                        <i class="fa-solid fa-check-double mr-2"></i>Check Answers
+                    </button>
+                    <div id="act2-score" class="mt-4 text-xl font-bold hidden"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Activity 3: Cloze 1 -->
+        <section id="section-3" class="activity-section hidden">
+            <div class="bg-white rounded-xl shadow-md p-6 border-t-4 border-grit-primary">
+                <h2 class="text-2xl font-bold text-grit-dark mb-4"><i class="fa-solid fa-pen-to-square mr-2 text-grit-accent"></i>Activity 3: Vocabulary & Context</h2>
+                <p class="mb-4 text-slate-600">Complete the 12 sentences using words from the word bank below. Type the correct word into the blank.</p>
+                
+                <div class="bg-slate-100 p-4 rounded-lg mb-6 shadow-inner text-center border border-slate-200">
+                    <h3 class="font-bold text-slate-700 mb-2 uppercase text-sm tracking-wider">Word Bank</h3>
+                    <div id="act3-wordbank" class="flex flex-wrap justify-center">
+                        <!-- Words injected via JS -->
+                    </div>
+                </div>
+
+                <div id="act3-sentences" class="space-y-4 text-lg leading-loose">
+                    <!-- Sentences injected via JS -->
+                </div>
+
+                <div class="mt-8 border-t pt-6 text-center">
+                    <button onclick="checkActivity3()" id="checkBtn3" class="bg-grit-accent hover:bg-orange-600 text-white font-bold py-3 px-8 rounded-full shadow-lg transition transform hover:scale-105">
+                        <i class="fa-solid fa-check-double mr-2"></i>Check Answers
+                    </button>
+                    <div id="act3-score" class="mt-4 text-xl font-bold hidden"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Activity 4: Audio & Cloze -->
+        <section id="section-4" class="activity-section hidden">
+            <div class="bg-white rounded-xl shadow-md p-6 border-t-4 border-grit-primary">
+                <h2 class="text-2xl font-bold text-grit-dark mb-4"><i class="fa-solid fa-headphones mr-2 text-grit-accent"></i>Activity 4: Listening Comprehension</h2>
+                <p class="mb-4 text-slate-600">Listen to a tennis coach talking with one of his students. Complete the text using the words provided. (Make sure <code>audio1.mp3</code> is in the same folder).</p>
+                
+                <div class="bg-slate-800 rounded-lg p-4 mb-6 flex justify-center shadow-md">
+                    <audio controls class="w-full max-w-md">
+                        <source src="audio1.mp3" type="audio/mpeg">
+                        Your browser does not support the audio element.
+                    </audio>
+                </div>
+
+                <div class="bg-slate-100 p-4 rounded-lg mb-6 shadow-inner text-center border border-slate-200">
+                    <h3 class="font-bold text-slate-700 mb-2 uppercase text-sm tracking-wider">Word Bank</h3>
+                    <div id="act4-wordbank" class="flex flex-wrap justify-center">
+                        <!-- Words injected via JS -->
+                    </div>
+                </div>
+
+                <div class="bg-white border-2 border-slate-100 p-6 rounded-lg text-lg leading-loose shadow-sm" id="act4-text-container">
+                    <!-- Text injected via JS -->
+                </div>
+
+                <div class="mt-8 border-t pt-6 text-center">
+                    <button onclick="checkActivity4()" id="checkBtn4" class="bg-grit-accent hover:bg-orange-600 text-white font-bold py-3 px-8 rounded-full shadow-lg transition transform hover:scale-105">
+                        <i class="fa-solid fa-check-double mr-2"></i>Check Answers
+                    </button>
+                    <div id="act4-score" class="mt-4 text-xl font-bold hidden"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Activity 5: TOEFL Structure -->
+        <section id="section-5" class="activity-section hidden">
+            <div class="bg-white rounded-xl shadow-md p-6 border-t-4 border-grit-primary">
+                <h2 class="text-2xl font-bold text-grit-dark mb-4"><i class="fa-solid fa-spell-check mr-2 text-grit-accent"></i>Activity 5: Structure & Grammar (TOEFL B2 Level)</h2>
+                <p class="mb-6 text-slate-600">Select the correct word or phrase to complete each sentence.</p>
+                
+                <div id="act5-questions" class="space-y-6">
+                    <!-- Questions injected via JS -->
+                </div>
+
+                <div class="mt-8 border-t pt-6 text-center">
+                    <button onclick="checkActivity5()" id="checkBtn5" class="bg-grit-accent hover:bg-orange-600 text-white font-bold py-3 px-8 rounded-full shadow-lg transition transform hover:scale-105">
+                        <i class="fa-solid fa-check-double mr-2"></i>Check Answers
+                    </button>
+                    <div id="act5-score" class="mt-4 text-xl font-bold hidden"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Activity 6: Likert Scale -->
+        <section id="section-6" class="activity-section hidden">
+            <div class="bg-white rounded-xl shadow-md p-6 border-t-4 border-grit-primary">
+                <h2 class="text-2xl font-bold text-grit-dark mb-4"><i class="fa-solid fa-scale-balanced mr-2 text-grit-accent"></i>Activity 6: Self-Evaluation</h2>
+                <p class="mb-6 text-slate-600">Please indicate how much you agree or disagree with the following statements regarding your own learning process and mindset.</p>
+                
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-600 text-sm uppercase tracking-wide">
+                                <th class="p-4 border-b">Statement</th>
+                                <th class="p-4 border-b text-center">Strongly Disagree</th>
+                                <th class="p-4 border-b text-center">Disagree</th>
+                                <th class="p-4 border-b text-center">Neutral</th>
+                                <th class="p-4 border-b text-center">Agree</th>
+                                <th class="p-4 border-b text-center">Strongly Agree</th>
+                            </tr>
+                        </thead>
+                        <tbody id="act6-table" class="text-slate-700">
+                            <!-- Injected via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Results Section -->
+        <section id="section-7" class="activity-section hidden">
+            <div class="bg-white rounded-xl shadow-md p-8 border-t-4 border-grit-success text-center">
+                <h2 class="text-4xl font-bold text-grit-dark mb-2"><i class="fa-solid fa-trophy mr-3 text-yellow-500"></i>Results & Feedback</h2>
+                <p id="studentNameDisplay" class="text-xl text-slate-600 mb-8 font-medium"></p>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-10">
+                    <div class="bg-slate-50 p-6 rounded-xl border border-slate-200 shadow-sm">
+                        <h3 class="text-2xl font-bold text-slate-700 mb-4">Overall Score</h3>
+                        <div id="finalScoreText" class="text-5xl font-black text-grit-primary mb-4">0%</div>
+                        <canvas id="pieChart" width="200" height="200" class="mx-auto"></canvas>
+                    </div>
+                    <div class="bg-slate-50 p-6 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-center">
+                        <h3 class="text-2xl font-bold text-slate-700 mb-4">Scores by Section</h3>
+                        <canvas id="barChart" width="400" height="300"></canvas>
+                    </div>
+                </div>
+
+                <div class="text-left bg-blue-50 border-l-4 border-grit-primary p-6 rounded-r-xl">
+                    <h3 class="text-xl font-bold text-grit-dark mb-4"><i class="fa-solid fa-lightbulb text-yellow-500 mr-2"></i>8 Specific Recommendations for You:</h3>
+                    <ul id="recommendationsList" class="space-y-3 text-slate-700 list-disc pl-5">
+                        <!-- Injected via JS based on performance -->
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Navigation Footer -->
+    <footer class="bg-white border-t border-slate-200 py-4 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)] sticky bottom-0 z-40">
+        <div class="max-w-6xl mx-auto px-4 flex justify-between items-center">
+            <button id="btnPrev" onclick="changeSection(-1)" class="px-6 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold rounded shadow transition hidden">
+                <i class="fa-solid fa-arrow-left mr-2"></i> Back
+            </button>
+            
+            <div id="footerSpacer" class="flex-grow"></div> <!-- Spacer -->
+
+            <button id="btnNext" onclick="changeSection(1)" class="px-6 py-2 bg-grit-primary hover:bg-blue-700 text-white font-semibold rounded shadow transition">
+                Next <i class="fa-solid fa-arrow-right ml-2"></i>
+            </button>
+
+            <button id="btnSubmit" onclick="showResults()" class="px-8 py-3 bg-grit-success hover:bg-green-700 text-white font-bold rounded-lg shadow-lg transition transform hover:scale-105 hidden">
+                Submit & View Results <i class="fa-solid fa-paper-plane ml-2"></i>
+            </button>
+        </div>
+    </footer>
+
+    <script>
+        // --- State Management ---
+        let currentSection = 1;
+        const totalSections = 7;
+        let scores = {
+            act2: { correct: 0, total: 8, checked: false },
+            act3: { correct: 0, total: 12, checked: false },
+            act4: { correct: 0, total: 21, checked: false },
+            act5: { correct: 0, total: 15, checked: false }
+        };
+
+        // --- Data ---
+        const act2Data = [
+            {
+                q: "What career move did the speaker make when she was 27 years old?",
+                opts: [
+                    "A) She left teaching to become a management consultant.",
+                    "B) She left management consulting to teach seventh-grade math.",
+                    "C) She left a graduate program in psychology to work in public schools.",
+                    "D) She left a demanding job to work for a private sales company."
+                ],
+                ans: 1, // B
+                exp: "When I was 27 years old, I left a very demanding job in management consulting for a job that was even more demanding, teaching. I went to teach seventh graders math..."
+            },
+            {
+                q: "What surprising realization did the speaker have while grading her math students?",
+                opts: [
+                    "A) The material was simply too difficult for seventh graders to learn.",
+                    "B) The students with the highest IQs were the only ones succeeding.",
+                    "C) Intelligence was not the sole factor determining a student's success.",
+                    "D) Most students did not work hard enough to understand the concepts."
+                ],
+                ans: 2, // C
+                exp: "What struck me was that IQ was not the only difference between my best and my worst students. Some of my strongest performers did not have stratospheric IQ scores."
+            },
+            {
+                q: "When the speaker went to graduate school to become a psychologist, what was the primary question driving her research?",
+                opts: [
+                    "A) How can we accurately measure a person's IQ?",
+                    "B) Why do salespeople in private companies earn the most money?",
+                    "C) Who is successful in challenging settings, and why?",
+                    "D) How can teachers improve learning outcomes for their students?"
+                ],
+                ans: 2, // C
+                exp: "I started studying kids and adults in all kinds of super challenging settings. And in every study, my question was, who is successful here and why?"
+            },
+            {
+                q: "Across the different groups studied (like West Point cadets and Spelling Bee contestants), which characteristic was the most significant predictor of success?",
+                opts: [
+                    "A) Social intelligence",
+                    "B) Good physical health",
+                    "C) Natural talent",
+                    "D) Grit"
+                ],
+                ans: 3, // D
+                exp: "In all those very different contexts, one characteristic emerged as a significant predictor of success. And it wasn't social intelligence... it wasn't IQ. It was grit."
+            },
+            {
+                q: "How does the speaker define 'grit'?",
+                opts: [
+                    "A) The ability to learn quickly and easily in any situation.",
+                    "B) Passion and perseverance for very long-term goals.",
+                    "C) Living life like a fast sprint rather than a slow marathon.",
+                    "D) Having the highest standardized achievement test scores."
+                ],
+                ans: 1, // B
+                exp: "Grit is passion and perseverance for very long-term goals. Grit is having stamina. Grit is sticking with your future..."
+            },
+            {
+                q: "What did the speaker's study in Chicago public schools reveal about high school juniors?",
+                opts: [
+                    "A) Standardized test scores were more important than grit for graduating.",
+                    "B) Students who felt safe at school naturally developed more grit.",
+                    "C) Grittier students were significantly more likely to graduate.",
+                    "D) Family income was the only reliable predictor of a student dropping out."
+                ],
+                ans: 2, // C
+                exp: "Turns out that grittier kids were significantly more likely to graduate, even when I matched them on every characteristic I could measure..."
+            },
+            {
+                q: "According to the speaker's data, what is the relationship between grit and talent?",
+                opts: [
+                    "A) Talent is essentially the same thing as grit.",
+                    "B) Highly talented individuals are always the grittiest.",
+                    "C) Grit is usually unrelated or inversely related to talent.",
+                    "D) Only talented people are able to follow through on their commitments."
+                ],
+                ans: 2, // C
+                exp: "In fact, in our data, grit is usually unrelated or even inversely related to measures of talent."
+            },
+            {
+                q: "What does having a 'growth mindset' mean?",
+                opts: [
+                    "A) Believing that your ability to learn is not fixed and can change with effort.",
+                    "B) Understanding that failure is a permanent condition.",
+                    "C) Accepting that talent is the most important factor in long-term success.",
+                    "D) Focusing strictly on building a strong work ethic without making mistakes."
+                ],
+                ans: 0, // A
+                exp: "...it is the belief that the ability to learn is not fixed, that it can change with your effort."
+            }
+        ];
+
+        const act3Sentences = [
+            { text: "1. Success requires ________ and passion for long-term goals.", ans: "perseverance" },
+            { text: "2. When you face an ________, you must find a way to overcome it.", ans: "obstacle" },
+            { text: "3. Grit is living life like it is a ________, not a short sprint.", ans: "marathon" },
+            { text: "4. It takes a lot of mental ________ to study complex math for hours.", ans: "stamina" },
+            { text: "5. The student was highly ________ to improve his failing grade.", ans: "determined" },
+            { text: "6. We must ________ to our future and work day in and day out.", ans: "commit" },
+            { text: "7. Failure is a learning opportunity, not a permanent ________.", ans: "condition" },
+            { text: "8. With consistent effort, anyone can ________ greatness.", ans: "achieve" },
+            { text: "9. Talent alone is not always an accurate ________ of true success.", ans: "predictor" },
+            { text: "10. You need a solid work ________ to push through difficult assignments.", ans: "ethic" },
+            { text: "11. She showed incredible ________ after losing the championship match.", ans: "resilience" },
+            { text: "12. A growth ________ helps you understand that your brain can learn and adapt.", ans: "mindset" }
+        ];
+        const act3WordBank = ["perseverance", "obstacle", "marathon", "stamina", "determined", "commit", "condition", "achieve", "predictor", "ethic", "resilience", "mindset"];
+
+        const act4Words = ["define", "what", "completely", "drill", "your", "after", "got", "Monday", "from", "and", "lose", "put", "this", "ball", "just", "get", "the", "training", "However", "what", "your"];
+        // The text with blanks replacing the specific words. Note: index maps to the answers array sequentially.
+        const act4TextHTML = `
+            <h3 class="font-bold text-2xl mb-4 text-center text-grit-dark border-b pb-2">The Match Debrief</h3>
+            <p class="mb-4">
+                I know that loss stings, William. It is <input type="text" class="cloze-input act4-input" data-ans="completely"> normal to feel deeply frustrated right now, especially <input type="text" class="cloze-input act4-input" data-ans="after"> being eliminated from the tournament so early. You <input type="text" class="cloze-input act4-input" data-ans="put"> a massive amount of heart into that match, <input type="text" class="cloze-input act4-input" data-ans="and"> I want you to acknowledge that disappointment — it <input type="text" class="cloze-input act4-input" data-ans="just"> proves how much this sport means to you.
+            </p>
+            <p class="mb-4">
+                <input type="text" class="cloze-input act4-input" data-ans="however">, let’s be very clear about the reality of <input type="text" class="cloze-input act4-input" data-ans="what"> actually happened on the court today. You didn't <input type="text" class="cloze-input act4-input" data-ans="lose"> because you lack the talent to compete at <input type="text" class="cloze-input act4-input" data-ans="this"> level, as you suggested earlier. You lost because <input type="text" class="cloze-input act4-input" data-ans="your"> execution slipped when the pressure mounted.
+            </p>
+            <p class="mb-2">
+                Here is <input type="text" class="cloze-input act4-input" data-ans="what"> we are going to fix in our next <input type="text" class="cloze-input act4-input" data-ans="training"> sessions:
+            </p>
+            <ul class="list-disc pl-8 mb-4 space-y-2">
+                <li><strong>Backhand Footwork:</strong> You started reaching for the <input type="text" class="cloze-input act4-input" data-ans="ball"> instead of moving your feet to get into <input type="text" class="cloze-input act4-input" data-ans="the"> proper position.</li>
+                <li><strong>First Serve Pace:</strong> When the score <input type="text" class="cloze-input act4-input" data-ans="got"> tight, you forced flat power rather than trusting <input type="text" class="cloze-input act4-input" data-ans="your"> kick spin.</li>
+            </ul>
+            <p>
+                Every player faces elimination. It doesn't <input type="text" class="cloze-input act4-input" data-ans="define"> your overall potential, but ignoring the hard lessons <input type="text" class="cloze-input act4-input" data-ans="from"> this match certainly will. We are going to <input type="text" class="cloze-input act4-input" data-ans="get"> back out there, break down these mechanics, and <input type="text" class="cloze-input act4-input" data-ans="drill"> those specific pressure points. Rest up tonight. On <input type="text" class="cloze-input act4-input" data-ans="monday">, we get back to work.
+            </p>
+        `;
+
+        const act5Data = [
+            { q: "1. Not until the storm ended ________ to assess the damage.", opts: ["A) did they go out", "B) they went out", "C) they did go out", "D) went they out"], ans: 0, rule: "Inversion is required after negative phrases like 'Not until' at the beginning of a sentence." },
+            { q: "2. She ________ in this neighborhood for five years by next month.", opts: ["A) will live", "B) will have lived", "C) has lived", "D) is living"], ans: 1, rule: "The future perfect tense is used for actions that will be completed before a specific point in the future ('by next month')." },
+            { q: "3. If I ________ about the meeting earlier, I would have certainly attended.", opts: ["A) knew", "B) have known", "C) had known", "D) know"], ans: 2, rule: "Third conditional describes an unreal past situation. Structure: If + past perfect, ... would have + past participle." },
+            { q: "4. The professor, ________ research focuses on cognitive psychology, gave a fascinating lecture.", opts: ["A) who", "B) which", "C) that", "D) whose"], ans: 3, rule: "'Whose' is used as a relative pronoun indicating possession." },
+            { q: "5. He didn't answer the phone. He ________ asleep.", opts: ["A) must be", "B) must have been", "C) should have been", "D) had to be"], ans: 1, rule: "'Must have + past participle' is used to make a logical deduction about a past event." },
+            { q: "6. I remember ________ the keys on the table, but now they are gone.", opts: ["A) to leave", "B) leave", "C) leaving", "D) left"], ans: 2, rule: "'Remember + gerund (-ing)' means having a memory of doing something in the past." },
+            { q: "7. The new museum ________ by a famous Italian architect next year.", opts: ["A) is designed", "B) will design", "C) will be designed", "D) designed"], ans: 2, rule: "Future passive voice is constructed with 'will be + past participle'." },
+            { q: "8. I am not used ________ up so early on the weekends.", opts: ["A) to wake", "B) to waking", "C) wake", "D) waking"], ans: 1, rule: "'Be used to' is followed by a noun or a gerund (-ing form)." },
+            { q: "9. ________ the heavy rain, the football match continued as planned.", opts: ["A) Although", "B) In spite", "C) Despite", "D) Even though"], ans: 2, rule: "'Despite' is followed by a noun phrase, unlike 'Although' which is followed by a clause." },
+            { q: "10. You won't pass the final exam ________ you start studying harder.", opts: ["A) if", "B) provided that", "C) unless", "D) as long as"], ans: 2, rule: "'Unless' means 'if not' and fits the logical condition of the sentence." },
+            { q: "11. The teacher had the students ________ their essays before Friday.", opts: ["A) submit", "B) to submit", "C) submitted", "D) submitting"], ans: 0, rule: "The causative verb 'have' uses the base form of the verb (have someone DO something)." },
+            { q: "12. It was ________ a cold day that the lake completely froze over.", opts: ["A) so", "B) such", "C) very", "D) too"], ans: 1, rule: "'Such' is used before a noun phrase (a cold day) to add emphasis, followed by 'that'." },
+            { q: "13. I'd rather you ________ me at the office during working hours.", opts: ["A) don't call", "B) not call", "C) didn't call", "D) haven't called"], ans: 2, rule: "'Would rather' followed by a different subject requires the past tense to express a present/future preference." },
+            { q: "14. Scarcely ________ the stadium when the game began.", opts: ["A) we had entered", "B) had we entered", "C) did we enter", "D) have we entered"], ans: 1, rule: "Negative adverbs like 'Scarcely' at the beginning of a sentence require subject-auxiliary inversion (past perfect)." },
+            { q: "15. The team played exceptionally well; ________, they lost the final match.", opts: ["A) furthermore", "B) consequently", "C) nevertheless", "D) moreover"], ans: 2, rule: "'Nevertheless' introduces a contrast to the preceding positive statement." }
+        ];
+
+        const act6Statements = [
+            "1. I believe that intelligence is fixed and cannot be changed much.",
+            "2. When I fail at something, I view it as an opportunity to learn.",
+            "3. I can easily stay focused on projects that take months to complete.",
+            "4. If I find an assignment too hard, I usually give up.",
+            "5. I am willing to put in extra hours of practice to master a new skill."
+        ];
+
+        // --- Helpers ---
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        // --- Initialization ---
+        document.addEventListener('DOMContentLoaded', () => {
+            // Setup Show/Hide
+            document.getElementById('toggleTextBtn').addEventListener('click', function() {
+                const transcript = document.getElementById('transcriptContainer');
+                if(transcript.classList.contains('hidden')){
+                    transcript.classList.remove('hidden');
+                    this.innerHTML = '<i class="fa-solid fa-eye-slash mr-2"></i>Hide Transcript';
+                } else {
+                    transcript.classList.add('hidden');
+                    this.innerHTML = '<i class="fa-solid fa-eye mr-2"></i>Show Transcript';
+                }
+            });
+
+            // Init Act 2
+            const act2Container = document.getElementById('act2-questions');
+            act2Data.forEach((item, index) => {
+                let optionsHtml = item.opts.map((opt, optIndex) => `
+                    <label class="flex items-start p-3 border rounded-lg hover:bg-slate-50 cursor-pointer transition act2-opt-label group" id="lbl-q${index}-o${optIndex}">
+                        <input type="radio" name="act2-q${index}" value="${optIndex}" class="mt-1 mr-3 act2-radio">
+                        <span class="text-slate-700 group-hover:text-grit-dark">${opt}</span>
+                    </label>
+                `).join('');
+                
+                let qHtml = `
+                    <div class="p-4 bg-slate-50 border border-slate-200 rounded-lg shadow-sm" id="q2-container-${index}">
+                        <p class="font-bold text-lg text-slate-800 mb-3">${index + 1}. ${item.q}</p>
+                        <div class="space-y-2">
+                            ${optionsHtml}
+                        </div>
+                        <div id="act2-feedback-${index}" class="hidden mt-4 p-3 rounded bg-blue-50 text-blue-800 text-sm italic border-l-4 border-blue-400">
+                            <strong>Explanation:</strong> "${item.exp}"
+                        </div>
+                    </div>
+                `;
+                act2Container.innerHTML += qHtml;
+            });
+
+            // Init Act 3
+            const shuffledAct3Bank = shuffleArray([...act3WordBank]);
+            document.getElementById('act3-wordbank').innerHTML = shuffledAct3Bank.map(w => `<span class="word-pill">${w}</span>`).join('');
+            
+            const act3Container = document.getElementById('act3-sentences');
+            act3Sentences.forEach((item, idx) => {
+                let sentenceHtml = item.text.replace('________', `<input type="text" class="cloze-input act3-input" data-ans="${item.ans}" id="act3-i${idx}">`);
+                act3Container.innerHTML += `
+                    <div class="mb-3 p-3 bg-slate-50 rounded border border-slate-100 flex items-center justify-between" id="act3-container-${idx}">
+                        <span>${sentenceHtml}</span>
+                        <span id="act3-icon-${idx}" class="ml-2 hidden"></span>
+                    </div>
+                `;
+            });
+
+            // Init Act 4
+            const shuffledAct4Bank = shuffleArray([...act4Words]);
+            document.getElementById('act4-wordbank').innerHTML = shuffledAct4Bank.map(w => `<span class="word-pill">${w}</span>`).join('');
+            document.getElementById('act4-text-container').innerHTML = act4TextHTML;
+
+            // Init Act 5
+            const act5Container = document.getElementById('act5-questions');
+            act5Data.forEach((item, index) => {
+                let optionsHtml = item.opts.map((opt, optIndex) => `
+                    <label class="flex items-start p-2 hover:bg-slate-50 cursor-pointer transition act5-opt-label rounded" id="lbl5-q${index}-o${optIndex}">
+                        <input type="radio" name="act5-q${index}" value="${optIndex}" class="mt-1 mr-3 act5-radio">
+                        <span class="text-slate-700">${opt}</span>
+                    </label>
+                `).join('');
+                
+                let qHtml = `
+                    <div class="p-4 border-b border-slate-200" id="q5-container-${index}">
+                        <p class="font-semibold text-lg text-slate-800 mb-2">${item.q}</p>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                            ${optionsHtml}
+                        </div>
+                        <div id="act5-feedback-${index}" class="hidden mt-2 p-2 bg-blue-50 text-blue-800 text-sm border-l-4 border-blue-400">
+                            <strong>Rule:</strong> ${item.rule}
+                        </div>
+                    </div>
+                `;
+                act5Container.innerHTML += qHtml;
+            });
+
+            // Init Act 6
+            const act6Container = document.getElementById('act6-table');
+            act6Statements.forEach((stmt, idx) => {
+                act6Container.innerHTML += `
+                    <tr class="border-b hover:bg-slate-50 transition">
+                        <td class="p-4 font-medium">${stmt}</td>
+                        <td class="p-4 text-center"><input type="radio" name="act6-q${idx}" value="1" class="likert-radio"></td>
+                        <td class="p-4 text-center"><input type="radio" name="act6-q${idx}" value="2" class="likert-radio"></td>
+                        <td class="p-4 text-center"><input type="radio" name="act6-q${idx}" value="3" class="likert-radio"></td>
+                        <td class="p-4 text-center"><input type="radio" name="act6-q${idx}" value="4" class="likert-radio"></td>
+                        <td class="p-4 text-center"><input type="radio" name="act6-q${idx}" value="5" class="likert-radio"></td>
+                    </tr>
+                `;
+            });
+        });
+
+        // --- Navigation ---
+        function changeSection(dir) {
+            // Check if leaving a section without checking answers, auto-check to secure data.
+            if(dir > 0) {
+                if(currentSection === 2 && !scores.act2.checked) checkActivity2();
+                if(currentSection === 3 && !scores.act3.checked) checkActivity3();
+                if(currentSection === 4 && !scores.act4.checked) checkActivity4();
+                if(currentSection === 5 && !scores.act5.checked) checkActivity5();
+            }
+
+            document.getElementById(`section-${currentSection}`).classList.remove('block');
+            document.getElementById(`section-${currentSection}`).classList.add('hidden');
+            
+            currentSection += dir;
+            
+            document.getElementById(`section-${currentSection}`).classList.remove('hidden');
+            document.getElementById(`section-${currentSection}`).classList.add('block');
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            
+            updateNavigation();
+        }
+
+        function updateNavigation() {
+            const btnPrev = document.getElementById('btnPrev');
+            const btnNext = document.getElementById('btnNext');
+            const btnSubmit = document.getElementById('btnSubmit');
+            const progress = document.getElementById('progressBar');
+            
+            progress.style.width = `${(currentSection / totalSections) * 100}%`;
+            
+            if (currentSection === 1) {
+                btnPrev.classList.add('hidden');
+            } else {
+                btnPrev.classList.remove('hidden');
+            }
+            
+            if (currentSection === totalSections - 1) {
+                btnNext.classList.add('hidden');
+                btnSubmit.classList.remove('hidden');
+            } else if (currentSection === totalSections) {
+                // Results screen
+                btnPrev.classList.add('hidden');
+                btnNext.classList.add('hidden');
+                btnSubmit.classList.add('hidden');
+            } else {
+                btnNext.classList.remove('hidden');
+                btnSubmit.classList.add('hidden');
+            }
+        }
+
+        // --- Checking Logic ---
+        function checkActivity2() {
+            if(scores.act2.checked) return;
+            let correctCount = 0;
+            
+            act2Data.forEach((item, index) => {
+                const radios = document.getElementsByName(`act2-q${index}`);
+                let userAns = -1;
+                radios.forEach(r => {
+                    r.disabled = true;
+                    if(r.checked) userAns = parseInt(r.value);
+                });
+                
+                // Highlight Correct
+                document.getElementById(`lbl-q${index}-o${item.ans}`).classList.add('correct-answer-highlight', 'correct-text');
+                
+                if (userAns === item.ans) {
+                    correctCount++;
+                } else if (userAns !== -1) {
+                    // Highlight Wrong
+                    document.getElementById(`lbl-q${index}-o${userAns}`).classList.add('wrong-answer-highlight', 'wrong-text');
+                    // Show explanation only if wrong
+                    document.getElementById(`act2-feedback-${index}`).classList.remove('hidden');
+                } else {
+                    document.getElementById(`act2-feedback-${index}`).classList.remove('hidden');
+                }
+            });
+            
+            scores.act2.correct = correctCount;
+            scores.act2.checked = true;
+            
+            const btn = document.getElementById('checkBtn2');
+            btn.disabled = true;
+            btn.classList.add('opacity-50', 'cursor-not-allowed');
+            
+            const scoreDisplay = document.getElementById('act2-score');
+            scoreDisplay.innerHTML = `Score: ${correctCount} / ${scores.act2.total}`;
+            scoreDisplay.classList.remove('hidden');
+            scoreDisplay.classList.add(correctCount === scores.act2.total ? 'text-green-600' : 'text-orange-600');
+        }
+
+        function checkActivity3() {
+            if(scores.act3.checked) return;
+            let correctCount = 0;
+            
+            const inputs = document.querySelectorAll('.act3-input');
+            inputs.forEach((input, idx) => {
+                const userVal = input.value.trim().toLowerCase();
+                const correctAns = input.getAttribute('data-ans').toLowerCase();
+                const icon = document.getElementById(`act3-icon-${idx}`);
+                const container = document.getElementById(`act3-container-${idx}`);
+                
+                input.disabled = true;
+                icon.classList.remove('hidden');
+                
+                if (userVal === correctAns) {
+                    correctCount++;
+                    input.classList.add('text-green-600', 'border-green-600');
+                    container.classList.add('bg-green-50', 'border-green-200');
+                    icon.innerHTML = '<i class="fa-solid fa-check text-green-600"></i>';
+                } else {
+                    input.classList.add('text-red-600', 'border-red-600', 'line-through');
+                    container.classList.add('bg-red-50', 'border-red-200');
+                    icon.innerHTML = `<i class="fa-solid fa-xmark text-red-600"></i> <span class="ml-2 font-bold text-green-600">${correctAns}</span>`;
+                }
+            });
+            
+            scores.act3.correct = correctCount;
+            scores.act3.checked = true;
+            
+            const btn = document.getElementById('checkBtn3');
+            btn.disabled = true;
+            btn.classList.add('opacity-50', 'cursor-not-allowed');
+            
+            const scoreDisplay = document.getElementById('act3-score');
+            scoreDisplay.innerHTML = `Score: ${correctCount} / ${scores.act3.total}`;
+            scoreDisplay.classList.remove('hidden');
+            scoreDisplay.classList.add(correctCount === scores.act3.total ? 'text-green-600' : 'text-orange-600');
+        }
+
+        function checkActivity4() {
+            if(scores.act4.checked) return;
+            let correctCount = 0;
+            
+            const inputs = document.querySelectorAll('.act4-input');
+            inputs.forEach((input) => {
+                const userVal = input.value.trim().toLowerCase();
+                const correctAns = input.getAttribute('data-ans').toLowerCase();
+                
+                input.disabled = true;
+                
+                if (userVal === correctAns) {
+                    correctCount++;
+                    input.classList.add('text-green-600', 'border-green-600', 'bg-green-50');
+                } else {
+                    input.classList.add('text-red-600', 'border-red-600', 'bg-red-50', 'line-through');
+                    // Create correction span
+                    const correction = document.createElement('span');
+                    correction.className = 'text-green-600 font-bold ml-1';
+                    correction.innerText = `(${correctAns})`;
+                    input.parentNode.insertBefore(correction, input.nextSibling);
+                }
+            });
+            
+            scores.act4.correct = correctCount;
+            scores.act4.checked = true;
+            
+            const btn = document.getElementById('checkBtn4');
+            btn.disabled = true;
+            btn.classList.add('opacity-50', 'cursor-not-allowed');
+            
+            const scoreDisplay = document.getElementById('act4-score');
+            scoreDisplay.innerHTML = `Score: ${correctCount} / ${scores.act4.total}`;
+            scoreDisplay.classList.remove('hidden');
+            scoreDisplay.classList.add(correctCount === scores.act4.total ? 'text-green-600' : 'text-orange-600');
+        }
+
+        function checkActivity5() {
+            if(scores.act5.checked) return;
+            let correctCount = 0;
+            
+            act5Data.forEach((item, index) => {
+                const radios = document.getElementsByName(`act5-q${index}`);
+                let userAns = -1;
+                radios.forEach(r => {
+                    r.disabled = true;
+                    if(r.checked) userAns = parseInt(r.value);
+                });
+                
+                document.getElementById(`lbl5-q${index}-o${item.ans}`).classList.add('bg-green-100', 'border', 'border-green-500', 'font-bold');
+                
+                if (userAns === item.ans) {
+                    correctCount++;
+                } else if (userAns !== -1) {
+                    document.getElementById(`lbl5-q${index}-o${userAns}`).classList.add('bg-red-100', 'border', 'border-red-500', 'line-through');
+                    document.getElementById(`act5-feedback-${index}`).classList.remove('hidden');
+                } else {
+                    document.getElementById(`act5-feedback-${index}`).classList.remove('hidden');
+                }
+            });
+            
+            scores.act5.correct = correctCount;
+            scores.act5.checked = true;
+            
+            const btn = document.getElementById('checkBtn5');
+            btn.disabled = true;
+            btn.classList.add('opacity-50', 'cursor-not-allowed');
+            
+            const scoreDisplay = document.getElementById('act5-score');
+            scoreDisplay.innerHTML = `Score: ${correctCount} / ${scores.act5.total}`;
+            scoreDisplay.classList.remove('hidden');
+            scoreDisplay.classList.add(correctCount === scores.act5.total ? 'text-green-600' : 'text-orange-600');
+        }
+
+        // --- Submit & Results ---
+        function showResults() {
+            // Force final checks if skipped
+            if(!scores.act2.checked) checkActivity2();
+            if(!scores.act3.checked) checkActivity3();
+            if(!scores.act4.checked) checkActivity4();
+            if(!scores.act5.checked) checkActivity5();
+            
+            const name = document.getElementById('userName').value || 'Student';
+            const date = document.getElementById('userDate').value || new Date().toLocaleDateString();
+            
+            document.getElementById('studentNameDisplay').innerHTML = `Prepared for: <strong>${name}</strong> | Date: <strong>${date}</strong>`;
+            
+            const totalCorrect = scores.act2.correct + scores.act3.correct + scores.act4.correct + scores.act5.correct;
+            const totalPossible = scores.act2.total + scores.act3.total + scores.act4.total + scores.act5.total;
+            const percent = Math.round((totalCorrect / totalPossible) * 100);
+            
+            const scoreText = document.getElementById('finalScoreText');
+            scoreText.innerText = `${percent}%`;
+            if (percent >= 90) scoreText.className = 'text-5xl font-black text-green-600 mb-4';
+            else if (percent >= 70) scoreText.className = 'text-5xl font-black text-blue-600 mb-4';
+            else scoreText.className = 'text-5xl font-black text-orange-600 mb-4';
+
+            changeSection(1); // Move to results section
+            generateCharts(percent);
+            generateRecommendations(percent);
+        }
+
+        function generateCharts(overallPercent) {
+            // Pie Chart
+            const ctxPie = document.getElementById('pieChart').getContext('2d');
+            new Chart(ctxPie, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Correct', 'Incorrect'],
+                    datasets: [{
+                        data: [overallPercent, 100 - overallPercent],
+                        backgroundColor: ['#16a34a', '#e2e8f0'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    cutout: '70%',
+                    plugins: { legend: { display: false } }
+                }
+            });
+
+            // Bar Chart
+            const ctxBar = document.getElementById('barChart').getContext('2d');
+            const dataPcts = [
+                Math.round((scores.act2.correct / scores.act2.total) * 100),
+                Math.round((scores.act3.correct / scores.act3.total) * 100),
+                Math.round((scores.act4.correct / scores.act4.total) * 100),
+                Math.round((scores.act5.correct / scores.act5.total) * 100)
+            ];
+
+            new Chart(ctxBar, {
+                type: 'bar',
+                data: {
+                    labels: ['Reading', 'Vocabulary', 'Listening', 'Grammar'],
+                    datasets: [{
+                        label: 'Score %',
+                        data: dataPcts,
+                        backgroundColor: ['#3b82f6', '#f97316', '#8b5cf6', '#14b8a6'],
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    scales: {
+                        y: { beginAtZero: true, max: 100 }
+                    },
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+        }
+
+        function generateRecommendations(overallPercent) {
+            const list = document.getElementById('recommendationsList');
+            let recs = [];
+            
+            // Analyze Reading
+            if(scores.act2.correct < 6) {
+                recs.push("<strong>Reading Strategy:</strong> Review the reading text carefully. Try to locate specific keywords from the questions in the text before selecting an answer.");
+                recs.push("<strong>Detail Analysis:</strong> Focus on understanding the speaker's main thesis regarding 'Grit vs IQ' to improve comprehension of complex concepts.");
+            } else {
+                recs.push("<strong>Reading Excellence:</strong> You have strong reading comprehension. Keep challenging yourself with longer, academic texts.");
+            }
+
+            // Analyze Vocab
+            if(scores.act3.correct < 9) {
+                recs.push("<strong>Vocabulary Retention:</strong> Create flashcards for words like <em>perseverance</em>, <em>stamina</em>, and <em>resilience</em> to build your active vocabulary.");
+            } else {
+                recs.push("<strong>Vocabulary Mastery:</strong> Great job understanding context clues in the cloze exercise.");
+            }
+
+            // Analyze Listening
+            if(scores.act4.correct < 15) {
+                recs.push("<strong>Listening Focus:</strong> Listen to the audio multiple times. Try dictation exercises where you write out exactly what you hear word-for-word.");
+                recs.push("<strong>Contextual Listening:</strong> Pay attention to linking words and prepositions (like <em>from</em>, <em>after</em>, <em>what</em>) which are crucial for B2 level fluency.");
+            } else {
+                recs.push("<strong>Listening Strength:</strong> Your ability to distinguish words in fast speech is solid. Try listening to podcasts at 1.2x speed for a new challenge.");
+            }
+
+            // Analyze Grammar
+            if(scores.act5.correct < 10) {
+                recs.push("<strong>Grammar Fundamentals:</strong> Review B2 level structures, particularly conditionals (if clauses) and relative clauses.");
+                recs.push("<strong>Advanced Structures:</strong> Practice subject-auxiliary inversion (e.g., 'Not until...') and modal verbs of deduction (e.g., 'must have been').");
+            } else {
+                recs.push("<strong>Grammar Precision:</strong> Excellent command of B2 grammar structures like causatives and perfect tenses.");
+            }
+
+            // Mindset (General based on theme)
+            recs.push("<strong>Mindset Application:</strong> Remember Carol Dweck's Growth Mindset. If you scored low in any area today, it simply means you need more practice, not that you lack ability.");
+            
+            // Fill any remaining to get exactly 8
+            if(recs.length < 8) {
+                recs.push("<strong>Study Habits:</strong> Apply 'grit' to your English learning. Consistency over months is more important than intensive studying for just a few days.");
+            }
+            if(recs.length < 8) {
+                recs.push("<strong>Self-Reflection:</strong> Look at your Likert scale answers. Ensure you are taking actionable steps to view failure as a learning opportunity.");
+            }
+
+            // Ensure exactly 8
+            list.innerHTML = recs.slice(0, 8).map(r => `<li>${r}</li>`).join('');
+        }
+    </script>
+</body>
+</html>
